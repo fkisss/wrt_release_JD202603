@@ -71,6 +71,14 @@ update_smartdns() {
     install -Dm644 "$BASE_PATH/patches/100-smartdns-optimize.patch" "$SMARTDNS_DIR/patches/100-smartdns-optimize.patch"
     sed -i '/define Build\/Compile\/smartdns-ui/,/endef/s/CC=\$(TARGET_CC)/CC="\$(TARGET_CC_NOCACHE)"/' "$SMARTDNS_DIR/Makefile"
 
+    # Migrate smartdns to the build system's native Rust toolchain:
+    # feeds/packages/lang/rust and rust/host were removed upstream.
+    sed -i \
+        -e '/^PKG_BUILD_DEPENDS:=PACKAGE_smartdns-ui:rust\/host$/d' \
+        -e 's|^include \$(TOPDIR)/feeds/packages/lang/rust/rust-package\.mk$|include $(INCLUDE_DIR)/rust-package.mk|' \
+        -e 's|\$(RUST_ARCH_DEPENDS)|$(RUST_PKG_DEPENDS)|' \
+        "$SMARTDNS_DIR/Makefile"
+
     echo "正在更新 luci-app-smartdns..."
     rm -rf "$LUCI_APP_SMARTDNS_DIR"
     if ! git_retry clone --depth=1 "$LUCI_APP_SMARTDNS_REPO" "$LUCI_APP_SMARTDNS_DIR"; then
