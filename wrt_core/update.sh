@@ -101,7 +101,6 @@ stage_pre_install_source_fixes() {
     disable_netwiz_proxy_wakeup
     fix_netwiz_permissions
     update_oaf_deconfig
-    restore_rust_feed_if_missing
     add_quickfile
     update_lucky
     fix_rust_compile_error
