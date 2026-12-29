@@ -113,13 +113,14 @@ install_custom_feed() {
     fi
 
     # 统一从外部仓库同步指定包，避免分散维护 feeds.conf。
+    # passwall 固定在 i18n 日志重构前的提交，确保 wrt_core/patches/passwall-smartdns-*.patch 可稳定应用。
     custom_feed_sources=(
         "Openwrt-Passwall/openwrt-passwall-packages|https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git|main|tcping"
         "kenzok8/small-package|https://github.com/kenzok8/small-package.git||${base_custom_feed_packages[*]}"
         "destan19/OpenAppFilter|https://github.com/destan19/OpenAppFilter.git|master|oaf open-app-filter luci-app-oaf"
         "huchd0/luci-app-netwiz|https://github.com/huchd0/luci-app-netwiz.git|master|luci-app-netwiz"
         "sbwml/luci-app-mosdns|https://github.com/sbwml/luci-app-mosdns.git|v5|mosdns luci-app-mosdns geo2txt"
-        "Openwrt-Passwall/openwrt-passwall|https://github.com/Openwrt-Passwall/openwrt-passwall.git|main|luci-app-passwall"
+        "Openwrt-Passwall/openwrt-passwall|https://github.com/Openwrt-Passwall/openwrt-passwall.git|aca51fffad63980bb1f4c560888bc089885b1d2e|luci-app-passwall"
     )
 
     feeds_path=$(get_feeds_path)
