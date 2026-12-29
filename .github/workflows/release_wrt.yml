@@ -90,9 +90,9 @@ jobs:
             ./action_build/.ccache
             ./action_build/staging_dir/host
             ./action_build/staging_dir/toolchain-*
-          key: openwrt-build-v1-${{ matrix.os }}-${{ hashFiles('repo_flag') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: openwrt-build-v2-${{ matrix.os }}-${{ hashFiles('repo_flag') }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            openwrt-build-v1-${{ matrix.os }}-${{ hashFiles('repo_flag') }}-
+            openwrt-build-v2-${{ matrix.os }}-${{ hashFiles('repo_flag') }}-
 
       - name: Refresh the cache
         run: |
