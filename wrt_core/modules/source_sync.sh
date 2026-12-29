@@ -218,6 +218,11 @@ add_quickfile() {
             -e 's|^include \$(TOPDIR)/feeds/packages/lang/rust/rust-package\.mk$|include $(INCLUDE_DIR)/rust-package.mk|' \
             -e 's|\$(RUST_ARCH_DEPENDS) +liblzma|+liblzma $(RUST_PKG_DEPENDS)|' \
             "$makefile_path"
+
+        # The upstream quickfile source tarball has no vendor/ crates and no
+        # .cargo/config.toml, while the native rust-package.mk forces --offline.
+        # Let cargo fetch the exact Cargo.lock versions from crates.io instead.
+        sed -i '/^include \$(INCLUDE_DIR)\/rust-package\.mk$/a CARGO_PKG_ARGS := --locked' "$makefile_path"
     fi
 }
 
