@@ -210,6 +210,14 @@ add_quickfile() {
 \telse \\\
 \t\t\$(INSTALL_BIN) \$(PKG_BUILD_DIR)\/quickfile-aarch64_generic \$(1)\/usr\/bin\/quickfile; \\\
 \tfi' "$makefile_path"
+
+        # Migrate quickfile to the build system's native Rust toolchain:
+        # feeds/packages/lang/rust and rust/host were removed upstream.
+        sed -i \
+            -e '/^PKG_BUILD_DEPENDS:=rust\/host$/d' \
+            -e 's|^include \$(TOPDIR)/feeds/packages/lang/rust/rust-package\.mk$|include $(INCLUDE_DIR)/rust-package.mk|' \
+            -e 's|\$(RUST_ARCH_DEPENDS) +liblzma|+liblzma $(RUST_PKG_DEPENDS)|' \
+            "$makefile_path"
     fi
 }
 
