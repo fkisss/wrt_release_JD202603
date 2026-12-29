@@ -12,12 +12,15 @@ sync_sparse_packages_to_feed_dir() {
     local tmp_dir
     local missing_packages=()
     local clone_args=(clone --depth 1 --filter=blob:none --sparse)
+    local is_commit_sha=0
     local pkg
     local target_pkg
 
     tmp_dir=$(mktemp -d) || return 1
 
-    if [ -n "$repo_branch" ]; then
+    if [[ "$repo_branch" =~ ^[0-9a-f]{7,40}$ ]]; then
+        is_commit_sha=1
+    elif [ -n "$repo_branch" ]; then
         clone_args+=(-b "$repo_branch")
     fi
 
@@ -28,6 +31,19 @@ sync_sparse_packages_to_feed_dir() {
         echo "错误：从 $repo_url 拉取仓库骨架失败" >&2
         rm -rf "$tmp_dir"
         return 1
+    fi
+
+    if [ "$is_commit_sha" -eq 1 ]; then
+        if ! git_retry -C "$tmp_dir" fetch --depth 1 origin "$repo_branch"; then
+            echo "错误：无法获取 $repo_label 的指定提交 $repo_branch" >&2
+            rm -rf "$tmp_dir"
+            return 1
+        fi
+        if ! git_retry -C "$tmp_dir" checkout --detach FETCH_HEAD; then
+            echo "错误：无法检出 $repo_label 的指定提交 $repo_branch" >&2
+            rm -rf "$tmp_dir"
+            return 1
+        fi
     fi
 
     if ! git_retry -C "$tmp_dir" sparse-checkout set "${packages[@]}"; then
