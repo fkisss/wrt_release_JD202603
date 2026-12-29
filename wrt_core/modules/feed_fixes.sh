@@ -268,3 +268,21 @@ fix_cups_libcups_avahi_depends() {
     echo "cups: added missing avahi deps to Package/libcups"
     return 0
 }
+
+restore_rust_feed_if_missing() {
+    local rust_dir="$BUILD_DIR/feeds/packages/lang/rust"
+    if [ -f "$rust_dir/Makefile" ] && [ -f "$rust_dir/rust-package.mk" ]; then
+        return 0
+    fi
+
+    echo "feeds/packages 缺少 lang/rust，正在从 openwrt-25.12 分支同步..."
+    if ! sync_sparse_packages_to_feed_dir \
+        "https://github.com/immortalwrt/packages.git" \
+        "openwrt-25.12" \
+        "$BUILD_DIR/feeds/packages" \
+        "immortalwrt/packages" \
+        "lang/rust"; then
+        echo "错误：同步 feeds/packages/lang/rust 失败，依赖 rust/host 的包将无法编译" >&2
+        return 1
+    fi
+}
