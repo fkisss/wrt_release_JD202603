@@ -49,6 +49,13 @@ add_ax6600_led() {
     if [ -d "$athena_led_dir" ]; then
         chmod +x "$athena_led_dir/root/usr/sbin/athena-led"
         chmod +x "$athena_led_dir/root/etc/init.d/athena_led"
+        local menu_json="$athena_led_dir/root/usr/share/luci/menu.d/luci-app-athena-led.json"
+        if [ -f "$menu_json" ]; then
+            sed -i 's|admin/control|admin/services|g' "$menu_json"
+        else
+            echo "错误：未找到 luci-app-athena-led 菜单文件：$menu_json" >&2
+            exit 1
+        fi
     else
         echo "错误：克隆操作后未找到目录 $athena_led_dir" >&2
         exit 1
