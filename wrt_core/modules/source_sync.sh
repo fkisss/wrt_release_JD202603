@@ -49,15 +49,22 @@ add_ax6600_led() {
     if [ -d "$athena_led_dir" ]; then
         chmod +x "$athena_led_dir/root/usr/sbin/athena-led"
         chmod +x "$athena_led_dir/root/etc/init.d/athena_led"
-        local menu_json="$athena_led_dir/root/usr/share/luci/menu.d/luci-app-athena-led.json"
-        if [ -f "$menu_json" ]; then
-            sed -i 's|admin/control|admin/services|g' "$menu_json"
-        else
-            echo "错误：未找到 luci-app-athena-led 菜单文件：$menu_json" >&2
-            exit 1
-        fi
     else
         echo "错误：克隆操作后未找到目录 $athena_led_dir" >&2
+        exit 1
+    fi
+
+    # 当前 owrt 源码实际编译的是 package/viking/luci-app-athena-led，
+    # 将菜单从 admin/control/athena_led 迁移到 admin/services/athena_led，
+    # 并移除多余的 admin/control 顶层菜单定义（admin/services 由 luci-base 提供）。
+    local menu_json="$BUILD_DIR/package/viking/luci-app-athena-led/root/usr/share/luci/menu.d/luci-app-athena-led.json"
+    if [ -f "$menu_json" ]; then
+        sed -i \
+            -e '/^[[:space:]]*"admin\/control": {/,/^[[:space:]]*},$/d' \
+            -e 's|"admin/control/athena_led"|"admin/services/athena_led"|g' \
+            "$menu_json"
+    else
+        echo "错误：未找到 luci-app-athena-led 菜单文件：$menu_json" >&2
         exit 1
     fi
 }
