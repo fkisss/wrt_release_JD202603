@@ -45,14 +45,14 @@ update_vantage() {
     echo "Vantage 最新提交: $commit_hash"
 
     if [ -d "$BUILD_DIR/feeds/luci/themes" ]; then
-        find "$BUILD_DIR/feeds/luci/themes" -mindepth 1 -maxdepth 1 ! -name "luci-theme-vantage" -exec rm -rf -- {} +
+        find "$BUILD_DIR/feeds/luci/themes" -mindepth 1 -maxdepth 1 ! -name "luci-theme-vantage" ! -name "luci-theme-argon" -exec rm -rf -- {} +
     fi
     if [ -d "$BUILD_DIR/package/feeds/luci" ]; then
-        find "$BUILD_DIR/package/feeds/luci" -mindepth 1 -maxdepth 1 -name "luci-theme-*" ! -name "luci-theme-vantage" -exec rm -rf -- {} +
+        find "$BUILD_DIR/package/feeds/luci" -mindepth 1 -maxdepth 1 -name "luci-theme-*" ! -name "luci-theme-vantage" ! -name "luci-theme-argon" -exec rm -rf -- {} +
     fi
     if is_zwrt_build; then
         if [ -d "$BUILD_DIR/package" ]; then
-            find "$BUILD_DIR/package" -mindepth 1 -maxdepth 3 -name "luci-theme-*" ! -name "luci-theme-vantage" -prune -exec rm -rf -- {} +
+            find "$BUILD_DIR/package" -mindepth 1 -maxdepth 3 -name "luci-theme-*" ! -name "luci-theme-vantage" ! -name "luci-theme-argon" -prune -exec rm -rf -- {} +
         fi
         if [ -d "$BUILD_DIR/target/linux/zte/image" ]; then
             find "$BUILD_DIR/target/linux/zte/image" -maxdepth 2 -type f -name "*.mk" \
